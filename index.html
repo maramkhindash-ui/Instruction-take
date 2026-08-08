@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هدف: خذ — نظام تعليمي</title>
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  background: #fff8ee;
+  min-height: 100vh;
+  direction: rtl;
+}
+
+/* ===== STEPPER ===== */
+.stepper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px 16px 10px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  position: relative;
+  flex: 1;
+  max-width: 90px;
+}
+
+.step-item::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: #ddd;
+  z-index: -1;
+}
+
+.step-item:first-child::before { display: none; }
+
+.step-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ccc;
+  color: #888;
+  font-size: 18px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  border: 3px solid #bbb;
+}
+
+.step-label {
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  font-weight: bold;
+}
+
+.step-item.active .step-circle {
+  background: #FF9800;
+  color: white;
+  border-color: #FF9800;
+  box-shadow: 0 0 0 4px rgba(255,152,0,0.2);
+}
+.step-item.active .step-label { color: #FF9800; }
+
+.step-item.done .step-circle {
+  background: #e65100;
+  color: white;
+  border-color: #e65100;
+}
+.step-item.done::before { background: #e65100; }
+.step-item.done .step-label { color: #e65100; }
+
+/* ===== PAGES ===== */
+.page { display: none; padding: 20px 16px 40px; max-width: 700px; margin: auto; }
+.page.active { display: block; }
+
+/* ===== CARD PAGE ===== */
+.card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+
+.card-header {
+  background: #FF9800;
+  color: white;
+  text-align: center;
+  padding: 24px 20px;
+}
+
+.card-header h1 { font-size: 40px; margin: 0; }
+.card-header p { font-size: 16px; opacity: 0.9; margin-top: 6px; }
+
+.card-body { padding: 22px; }
+
+.goal-box {
+  background: #FFF3E0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  color: #bf360c;
+  margin-bottom: 18px;
+  border: 2px solid #ffcc80;
+}
+
+.inst-box {
+  background: #E3F2FD;
+  border-radius: 14px;
+  padding: 18px 20px;
+  font-size: 18px;
+  line-height: 2.3;
+  color: #444;
+  border: 2px solid #90caf9;
+}
+
+.inst-box b { color: #0d47a1; }
+
+.footer-note {
+  text-align: center;
+  padding: 14px;
+  color: #888;
+  font-size: 15px;
+  border-top: 1px solid #eee;
+}
+
+/* ===== VIDEO PAGE ===== */
+.video-wrap {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+
+.video-header {
+  background: #FF9800;
+  color: white;
+  padding: 16px 20px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  background: #000;
+}
+
+.video-container iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  border: none;
+}
+
+.video-instructions { padding: 20px; }
+
+.inst-title {
+  font-size: 17px;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #FFF3E0;
+}
+
+.inst-card {
+  background: #fff8f0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 10px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid #ffe0b2;
+}
+
+.inst-icon { font-size: 28px; flex-shrink: 0; line-height: 1.3; }
+
+.inst-text {
+  font-size: 16px;
+  line-height: 2;
+  color: #333;
+}
+
+.no-activity-box {
+  background: #fff3e0;
+  border: 2px solid #ffcc80;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-top: 14px;
+}
+
+.no-activity-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 10px;
+}
+
+.no-activity-body {
+  font-size: 15px;
+  line-height: 2.1;
+  color: #555;
+}
+
+/* ===== EVALUATION PAGE ===== */
+.eval-wrap {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+
+.eval-title {
+  text-align: center;
+  color: #FF9800;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.eval-subtitle {
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.field-label {
+  font-size: 15px;
+  font-weight: bold;
+  color: #444;
+  margin: 14px 0 5px;
+}
+
+.field-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+  font-family: Tahoma, Arial, sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+  direction: rtl;
+}
+
+.field-input:focus { border-color: #FF9800; }
+
+.attempt-section {
+  margin-top: 20px;
+  background: #fff8f0;
+  border-radius: 14px;
+  padding: 16px;
+  border: 2px solid #ffe0b2;
+}
+
+.attempt-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.attempts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.attempt-btn {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 3px solid #ddd;
+  background: white;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.attempt-btn.pass { background: #e8f5e9; border-color: #4caf50; }
+.attempt-btn.fail { background: #ffebee; border-color: #ef5350; }
+.attempt-btn.pending { background: #fff8e1; border-color: #ffa726; }
+
+.attempt-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.att-btn {
+  flex: 1;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  font-family: Tahoma, Arial, sans-serif;
+  font-weight: bold;
+  transition: opacity 0.2s;
+}
+
+.att-btn:active { opacity: 0.8; }
+.att-pass { background: #4caf50; color: white; }
+.att-fail { background: #ef5350; color: white; }
+.att-undo { background: #607d8b; color: white; }
+
+.success-banner {
+  display: none;
+  background: linear-gradient(135deg, #FF9800, #e65100);
+  color: white;
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  margin-top: 14px;
+  animation: pop 0.4s ease;
+}
+
+.success-banner.show { display: block; }
+
+@keyframes pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.success-banner .trophy { font-size: 46px; }
+.success-banner h3 { font-size: 20px; margin: 8px 0 4px; }
+.success-banner p { font-size: 14px; opacity: 0.9; }
+
+.datetime-box {
+  background: #f4f4f4;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 2;
+  color: #555;
+}
+
+.action-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  color: white;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.btn-save { background: #FF9800; }
+.btn-download { background: #00897b; }
+.btn-delete { background: #9e9e9e; }
+
+/* ===== NAV BUTTONS ===== */
+.nav-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: Tahoma, Arial, sans-serif;
+  transition: opacity 0.2s;
+}
+
+.nav-btn:active { opacity: 0.8; }
+.btn-next { background: #FF9800; color: white; }
+.btn-prev { background: #e0e0e0; color: #555; }
+.btn-restart { background: #ff7043; color: white; }
+
+</style>
+</head>
+<body>
+
+<!-- STEPPER -->
+<div class="stepper">
+  <div class="step-item active" id="s1" onclick="goTo(1)">
+    <div class="step-circle">1</div>
+    <div class="step-label">البطاقة</div>
+  </div>
+  <div class="step-item" id="s2" onclick="goTo(2)">
+    <div class="step-circle">2</div>
+    <div class="step-label">الفيديو</div>
+  </div>
+  <div class="step-item" id="s3" onclick="goTo(3)">
+    <div class="step-circle">3</div>
+    <div class="step-label">التقييم</div>
+  </div>
+</div>
+
+<!-- PAGE 1: البطاقة التعريفية -->
+<div class="page active" id="page1">
+  <div class="card">
+    <div class="card-header">
+      <h1>🎯 خذ</h1>
+      <p>بطاقة تعريفية — هدف تعليمي</p>
+    </div>
+    <div class="card-body">
+      <div class="goal-box">
+        الهدف: أن يأخذ الطفل الشيء عند إعطائه له.
+      </div>
+      <div class="inst-box">
+        <b>طريقة التطبيق:</b><br>
+        1️⃣ اجلس أمام الطفل وضع الشيء أمامه.<br>
+        2️⃣ قل: "خذ".<br>
+        3️⃣ مدد يدك بالشيء نحو الطفل.<br>
+        4️⃣ انتظر 3 ثوانٍ للاستجابة.<br>
+        5️⃣ إذا لم يستجب ساعده بلطف على الأخذ.<br>
+        6️⃣ عزز الطفل فورًا عند النجاح (مكافأة أو مدح).<br>
+        7️⃣ كرر التدريب في مواقف مختلفة.
+      </div>
+    </div>
+    <div class="footer-note">
+      بطاقة تعليمية لتنمية مهارات الاستجابة والتقليد
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn btn-next" onclick="goTo(2)">التالي: الفيديو ▶</button>
+  </div>
+</div>
+
+<!-- PAGE 2: الفيديو -->
+<div class="page" id="page2">
+  <div class="video-wrap">
+    <div class="video-header">🎬 فيديو تعليمي — هدف: خذ</div>
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/IMpVlaBC5J0"
+        allowfullscreen
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+
+    <div class="video-instructions">
+      <div class="inst-title">📋 تعليمات مشاهدة الفيديو</div>
+
+      <div class="inst-card">
+        <div class="inst-icon">👁️</div>
+        <div class="inst-text">شاهد الفيديو مع الطفل معاً لتحفيز التقليد</div>
+      </div>
+
+      <div class="inst-card">
+        <div class="inst-icon">🔄</div>
+        <div class="inst-text">يمكن إعادة تشغيل الفيديو أكثر من مرة</div>
+      </div>
+
+      <div class="inst-card">
+        <div class="inst-icon">🔊</div>
+        <div class="inst-text">تأكد من ضبط الصوت بشكل مناسب قبل البدء</div>
+      </div>
+
+      <div class="inst-card">
+        <div class="inst-icon">⏸️</div>
+        <div class="inst-text">أوقف الفيديو وطبّق الخطوة مع الطفل مباشرةً</div>
+      </div>
+
+      <div class="no-activity-box">
+        <div class="no-activity-title">⚠️ لا يوجد أنشطة لهذه المهارة</div>
+        <div class="no-activity-body">
+          لأن الطفل هنا لا <strong>يتعلم مفهوماً</strong> بل:<br>
+          • <strong>يستجيب لأمر مباشر</strong><br>
+          • <strong>يقلّد</strong><br>
+          • <strong>ينفّذ حركة</strong><br><br>
+          التعليم يكون بالبيئة الطبيعية
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn btn-next" onclick="goTo(3)">التالي: التقييم ▶</button>
+    <button class="nav-btn btn-prev" onclick="goTo(1)">◀ السابق</button>
+  </div>
+</div>
+
+<!-- PAGE 3: التقييم -->
+<div class="page" id="page3">
+  <div class="eval-wrap">
+    <div class="eval-title">📊 تقييم الطفل</div>
+    <div class="eval-subtitle">يُعتبر الطفل ناجحاً بعد 4 محاولات ناجحة متتالية</div>
+
+    <div class="field-label">اسم الطفل</div>
+    <input class="field-input" type="text" id="childName" placeholder="أدخل اسم الطفل">
+
+    <div class="field-label">العمر الزمني</div>
+    <input class="field-input" type="text" id="childAge" placeholder="مثال: 4 سنوات">
+
+    <div class="field-label">المهارة</div>
+    <input class="field-input" type="text" id="skillName" value="الاستجابة لأمر خذ">
+
+    <div class="attempt-section">
+      <div class="attempt-title">🎯 سجّل المحاولات — 4 متتالية = نجاح</div>
+      <div class="attempts-grid" id="attemptsGrid"></div>
+      <div class="attempt-controls">
+        <button class="att-btn att-pass" onclick="addAttempt(true)">✅ نجح</button>
+        <button class="att-btn att-fail" onclick="addAttempt(false)">❌ لم ينجح</button>
+        <button class="att-btn att-undo" onclick="undoAttempt()">↩ تراجع</button>
+      </div>
+    </div>
+
+    <div class="success-banner" id="successBanner">
+      <div class="trophy">🏆</div>
+      <h3>أحسنت! الطفل نجح!</h3>
+      <p>حقق 4 محاولات ناجحة متتالية — تم إتقان المهارة!</p>
+    </div>
+
+    <div class="datetime-box">
+      <div>📅 اليوم: <strong id="dDay">—</strong></div>
+      <div>🗓️ التاريخ الهجري: <strong id="dHijri">—</strong></div>
+      <div>📆 التاريخ الميلادي: <strong id="dGreg">—</strong></div>
+      <div>🕐 الوقت: <strong id="dTime">—</strong></div>
+    </div>
+
+    <div class="action-btns">
+      <button class="action-btn btn-save" onclick="saveEval()">💾 حفظ</button>
+      <button class="action-btn btn-download" onclick="downloadReport()">⬇ تحميل</button>
+      <button class="action-btn btn-delete" onclick="deleteData()">🗑 حذف</button>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn btn-restart" onclick="restartSystem()">🔄 إعادة من البداية</button>
+    <button class="nav-btn btn-prev" onclick="goTo(2)">◀ السابق</button>
+  </div>
+</div>
+
+<script>
+let attempts = [];
+
+function goTo(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  updateStepper(n);
+  window.scrollTo(0, 0);
+}
+
+function updateStepper(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('s' + i);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+}
+
+function renderAttempts() {
+  const grid = document.getElementById('attemptsGrid');
+  grid.innerHTML = '';
+  const total = Math.max(8, attempts.length + 1);
+  for (let i = 0; i < total; i++) {
+    const div = document.createElement('div');
+    div.className = 'attempt-btn';
+    if (i < attempts.length) {
+      div.classList.add(attempts[i] ? 'pass' : 'fail');
+      div.textContent = attempts[i] ? '✅' : '❌';
+    } else if (i === attempts.length) {
+      div.classList.add('pending');
+      div.textContent = '?';
+    }
+    grid.appendChild(div);
+  }
+  checkSuccess();
+}
+
+function addAttempt(pass) {
+  if (document.getElementById('successBanner').classList.contains('show')) return;
+  attempts.push(pass);
+  renderAttempts();
+}
+
+function undoAttempt() {
+  if (attempts.length > 0) {
+    attempts.pop();
+    document.getElementById('successBanner').classList.remove('show');
+    renderAttempts();
+  }
+}
+
+function checkSuccess() {
+  if (attempts.length >= 4 && attempts.slice(-4).every(a => a === true)) {
+    document.getElementById('successBanner').classList.add('show');
+  }
+}
+
+function getMaxConsecutive() {
+  let max = 0, cur = 0;
+  for (const a of attempts) { if (a) { cur++; max = Math.max(max, cur); } else cur = 0; }
+  return max;
+}
+
+function getDateTime() {
+  const now = new Date();
+  return {
+    day: now.toLocaleDateString('ar-SA', { weekday: 'long' }),
+    hijri: now.toLocaleDateString('ar-SA-u-ca-islamic'),
+    greg: now.toLocaleDateString('en-GB'),
+    time: now.toLocaleTimeString('ar-SA')
+  };
+}
+
+function saveEval() {
+  const dt = getDateTime();
+  document.getElementById('dDay').textContent = dt.day;
+  document.getElementById('dHijri').textContent = dt.hijri;
+  document.getElementById('dGreg').textContent = dt.greg;
+  document.getElementById('dTime').textContent = dt.time;
+
+  const data = {
+    name: document.getElementById('childName').value,
+    age: document.getElementById('childAge').value,
+    skill: document.getElementById('skillName').value,
+    attempts,
+    achieved: attempts.length >= 4 && attempts.slice(-4).every(a => a),
+    ...dt
+  };
+  localStorage.setItem('khuthEvaluation', JSON.stringify(data));
+  alert('✅ تم حفظ التقييم بنجاح');
+}
+
+function downloadReport() {
+  const dt = getDateTime();
+  const name = document.getElementById('childName').value || '—';
+  const age = document.getElementById('childAge').value || '—';
+  const skill = document.getElementById('skillName').value || '—';
+  const success = attempts.length >= 4 && attempts.slice(-4).every(a => a);
+  const attStr = attempts.map((a, i) => `  المحاولة ${i + 1}: ${a ? 'نجح ✅' : 'لم ينجح ❌'}`).join('\n');
+
+  const report =
+`تقرير تقييم الطفل
+====================
+اسم الطفل: ${name}
+العمر الزمني: ${age}
+المهارة: ${skill}
+
+------ سجل المحاولات ------
+${attStr || '  لا توجد محاولات مسجلة'}
+
+------ ملخص ------
+عدد المحاولات الكلي: ${attempts.length}
+عدد النجاحات: ${attempts.filter(a => a).length}
+أكبر تسلسل ناجح: ${getMaxConsecutive()}
+النتيجة: ${success ? '🏆 ناجح — أتقن المهارة!' : '⏳ قيد التدريب'}
+
+------ التاريخ والوقت ------
+اليوم: ${dt.day}
+التاريخ الهجري: ${dt.hijri}
+التاريخ الميلادي: ${dt.greg}
+الوقت: ${dt.time}
+`;
+
+  const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `تقرير_${name}_${dt.greg}.txt`;
+  link.click();
+}
+
+function deleteData() {
+  if (!confirm('هل تريد حذف جميع البيانات؟')) return;
+  attempts = [];
+  document.getElementById('childName').value = '';
+  document.getElementById('childAge').value = '';
+  document.getElementById('skillName').value = 'الاستجابة لأمر خذ';
+  document.getElementById('successBanner').classList.remove('show');
+  ['dDay','dHijri','dGreg','dTime'].forEach(id => document.getElementById(id).textContent = '—');
+  localStorage.removeItem('khuthEvaluation');
+  renderAttempts();
+}
+
+function restartSystem() {
+  if (!confirm('إعادة النظام من البداية؟')) return;
+  goTo(1);
+}
+
+window.onload = function() {
+  const saved = localStorage.getItem('khuthEvaluation');
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      document.getElementById('childName').value = d.name || '';
+      document.getElementById('childAge').value = d.age || '';
+      document.getElementById('skillName').value = d.skill || 'الاستجابة لأمر خذ';
+      if (d.attempts) attempts = d.attempts;
+      if (d.day) document.getElementById('dDay').textContent = d.day;
+      if (d.hijri) document.getElementById('dHijri').textContent = d.hijri;
+      if (d.greg) document.getElementById('dGreg').textContent = d.greg;
+      if (d.time) document.getElementById('dTime').textContent = d.time;
+      if (d.achieved) document.getElementById('successBanner').classList.add('show');
+    } catch(e) {}
+  }
+  renderAttempts();
+};
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
